@@ -1,0 +1,49 @@
+[project]
+name = "northwesttc1"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "tdinapoli", email = "tomas.dina98@gmail.com" }
+]
+requires-python = "==3.12"
+dependencies = [
+    "pyvisa>=1.16.2",
+    "pyvisa-py>=0.8.1",
+    "zeroconf>=0.148.0",
+    "pyserial>=3.5",
+    "pyusb>=1.2.1",
+]
+
+[project.scripts]
+northwesttc1 = "northwesttc1:main"
+
+[build-system]
+requires = ["uv_build>=0.9.17,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.pixi.dependencies]
+python = "3.12.*"
+
+[tool.pixi.environments]
+dev = { features = ["dev"], no-default-feature = true }
+lint = { features = ["lint"], no-default-feature = true }
+
+[tool.pixi.feature.dev.dependencies]
+python = "3.12.*"
+uv = "*"
+pixi-pack = "*"
+
+[tool.pixi.feature.lint.dependencies]
+python = "==3.12"
+pre-commit = "*"
+pre-commit-hooks = "*"
+taplo = "*"
+ruff = "*"
+mdformat = "*"
+mdformat-ruff = "*"
+
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64", "win-64", "osx-arm64"]
