@@ -1,16 +1,7 @@
 import logging
-from typing import Literal, TypeVar, overload
 
 import pyvisa
 from pyvisa.constants import Parity, ControlFlow, StopBits
-
-BAUD_RATE = 19200
-DATA_BITS = 8
-PARITY = Parity.none
-STOP_BIT = StopBits.one
-FLOW_CONTROL = ControlFlow.none
-READ_TERMINATION = "\r\n"
-WRITE_TERMINATION = "\r\n"
 
 
 logger = logging.getLogger(__name__)
@@ -26,7 +17,24 @@ class NorthwestTC1:
     WRITE_TERMINATION = "]"
     ID = "14"
 
-    def __init__(self, resource: pyvisa.resources.SerialInstrument) -> None:
+    def __init__(
+        self,
+        resource: pyvisa.resources.SerialInstrument,
+        ID: str | None = None,
+        baud_rate: int | None = None,
+        line_ending: str | None = None,
+    ) -> None:
+
+        if ID:
+            self.ID = ID
+
+        if baud_rate:
+            self.BAUD_RATE = baud_rate
+
+        if line_ending:
+            self.READ_TERMINATION = line_ending
+            self.WRITE_TERMINATION = line_ending
+
         self.resource = resource
 
         self.resource.baud_rate = self.BAUD_RATE
@@ -38,7 +46,6 @@ class NorthwestTC1:
         self.resource.write_termination = self.WRITE_TERMINATION
 
         ID = self.query("ID")
-        print(ID)
         assert ID == self.ID, (
             f"ID query for Northwest TC1 should be {self.ID}, not {ID}"
         )
@@ -119,6 +126,9 @@ class NorthwestTC1:
             f"Temperature {temperature} is out of bounds. Should be in [{min_temp}, {max_temp}]"
         )
         self.write("TT S", value=f"{temperature:.2f}")
+
+    def get_temperature(self) -> float:
+        return self.query("CT", read_type=float)
 
 
 def main():
